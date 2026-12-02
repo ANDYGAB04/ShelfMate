@@ -1,15 +1,19 @@
-import {Injectable} from '@angular/core';
+import { inject, Injectable, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 
 @Injectable({
   providedIn: 'root'
 })
 export class TokenService {
+  private isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
   set token(token: string) {
-    localStorage.setItem('token', token);
+    if (this.isBrowser) {
+      localStorage.setItem('token', token);
+    }
   }
 
-  get token() {
-    return localStorage.getItem('token') as string;
+  get token(): string | null {
+    return this.isBrowser ? localStorage.getItem('token') : null;
   }
 }
