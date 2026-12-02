@@ -1,25 +1,28 @@
-import {Component, inject, OnInit} from '@angular/core';
+import {afterNextRender, Component, inject} from '@angular/core';
 import {Router} from '@angular/router';
 import {BookService} from '../../../../services/services/book.service';
 import {PageResponseBookResponse} from '../../../../services/models/page-response-book-response';
+import {BookCardComponent} from '../../components/book-card/book-card.component';
 
 @Component({
   selector: 'app-book-list',
-  imports: [],
+  imports: [
+    BookCardComponent
+  ],
   templateUrl: './book-list.component.html',
   styleUrl: './book-list.component.scss'
 })
-export class BookListComponent implements OnInit {
+export class BookListComponent {
 
   page: number = 0;
   size: number = 5;
   bookResponse: PageResponseBookResponse = {};
 
-  private bookService = inject(BookService)
-  private router = inject(Router)
+  private bookService = inject(BookService);
+  private router = inject(Router);
 
-  ngOnInit(): void {
-    this.findAllBooks();
+  constructor() {
+    afterNextRender(() => this.findAllBooks());
   }
 
   private findAllBooks() {
@@ -28,8 +31,9 @@ export class BookListComponent implements OnInit {
       size: this.size
     }).subscribe({
       next: (books) => {
-        this.bookResponse = books
-      }
-    })
+        this.bookResponse = books;
+      },
+      error: (err) => console.error(err)
+    });
   }
 }
