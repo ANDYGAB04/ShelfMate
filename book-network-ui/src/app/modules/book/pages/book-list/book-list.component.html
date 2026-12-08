@@ -1,8 +1,20 @@
 <h3>Books list</h3>
+
+@if (message) {
+  <div
+    class="alert "
+    [class.alert-danger]="level==='error'"
+    [class.alert-success]="level==='success'"
+  >
+    <p>{{ message }}</p>
+  </div>
+}
+
+
 <hr>
 <div class="d-flex justify-content-start gap-2 flex-wrap">
   @for (book of bookResponse.content; track book.id) {
-    <app-book-card [book]="book">{{ book.title }}</app-book-card>
+    <app-book-card [book]="book" (borrow)="borrowBook($event)">{{ book.title }}</app-book-card>
   }
 </div>
 
