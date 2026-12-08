@@ -36,4 +36,33 @@ export class BookListComponent {
       error: (err) => console.error(err)
     });
   }
+
+  protected goToFirstPage() {
+    this.page = 0;
+    this.findAllBooks();
+  }
+
+  protected goToPreviousPage() {
+    this.page--;
+    this.findAllBooks();
+  }
+
+  protected gotToPage(pageIndex: number) {
+    this.page = pageIndex;
+    this.findAllBooks();
+  }
+
+  protected goToNextPage() {
+    this.page++;
+    this.findAllBooks();
+  }
+
+  protected goToLastPage() {
+    this.page = this.bookResponse.totalPages as number - 1;
+    this.findAllBooks();
+  }
+
+  get isLastPage(): boolean {
+    return this.page == this.bookResponse.totalPages as number - 1;
+  }
 }
