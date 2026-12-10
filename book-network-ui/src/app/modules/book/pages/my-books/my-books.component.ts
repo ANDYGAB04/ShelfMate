@@ -75,6 +75,6 @@ export class MyBooksComponent {
   }
 
   editBook(book: BookResponse) {
-
+    this.router.navigate(['books', 'manage', book.id])
   }
 }
