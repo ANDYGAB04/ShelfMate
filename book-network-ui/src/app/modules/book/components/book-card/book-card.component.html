@@ -16,7 +16,7 @@
   </div>
   <div class="card-footer d-flex gap-2 justify-content-between align-items-center">
     <div class="d-flex gap-2">
-      <app-rating [raiting]="book.rate || 0"></app-rating>
+      <app-rating [rating]="book.rate || 0"></app-rating>
       @if (book.rate || 0 > 0) {
         <span class="fw-bold">
           {{ book.rate }}
