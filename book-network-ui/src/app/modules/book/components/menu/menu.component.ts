@@ -31,6 +31,7 @@ export class MenuComponent implements AfterViewInit {
   }
 
   logout() {
-
+    localStorage.removeItem('token')
+    window.location.reload();
   }
 }
