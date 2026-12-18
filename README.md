@@ -2,7 +2,10 @@
 
 ShelfMate is a book-sharing platform. Users build their own collection, share books with others, borrow books from people in the network, approve returns, and rate the books they've read.
 
-> **Status:** the **backend (REST API) is complete**. The **frontend (Angular) is still in progress** and not yet in this repository.
+The project has two parts:
+
+- **`book-network/`**: a Spring Boot REST API (complete).
+- **`book-network-ui/`**: an Angular 19 web client that talks to the API.
 
 ---
 
@@ -20,6 +23,15 @@ ShelfMate is a book-sharing platform. Users build their own collection, share bo
 - **Validation and error handling.** Request validation, business error codes, and a global exception handler.
 - **Interactive API docs** with Swagger UI (springdoc-openapi).
 
+### Web client
+
+- **Login, registration, and account activation** pages. The activation page takes the 6-digit code from the email.
+- **Book catalogue** of books shared by other users, with cover, average rating, and a borrow button.
+- **My books:** add or edit a book, upload a cover, and toggle *shareable* / *archived*.
+- **My borrowed books:** return a borrowed book and leave a rating and comment.
+- **My returned books:** approve returns of your books.
+- **Route guard and logout.** Routes under `/books` require a valid, unexpired JWT. The token is stored in `localStorage` and added to every API call by an HTTP interceptor. Logging out clears it.
+
 ---
 
 ## Tech Stack
@@ -34,7 +46,9 @@ ShelfMate is a book-sharing platform. Users build their own collection, share bo
 | API docs | springdoc-openapi / Swagger UI |
 | Build | Maven (wrapper included) |
 | Infrastructure | Docker Compose |
-| Frontend | Angular *(work in progress)* |
+| Frontend | Angular 19 (SSR), Bootstrap 5.3, Font Awesome |
+| API client | Generated from the OpenAPI spec with `ng-openapi-gen` |
+| Frontend auth | `@auth0/angular-jwt` for token expiry checks |
 
 ---
 
@@ -43,6 +57,17 @@ ShelfMate is a book-sharing platform. Users build their own collection, share bo
 ```
 ShelfMate/
 ├── docker-compose.yml          # PostgreSQL + MailDev
+├── book-network-ui/            # Angular frontend
+│   ├── package.json
+│   └── src/
+│       ├── openapi/openapi.json    # API spec used to generate the client
+│       └── app/
+│           ├── pages/              # login, register, activate-account
+│           ├── modules/book/       # book list, my books, manage book,
+│           │                       # borrowed / returned books, menu, rating
+│           ├── services/           # generated API client, auth guard,
+│           │                       # JWT interceptor
+│           └── token/              # token storage and validation
 └── book-network/               # Spring Boot backend
     ├── pom.xml
     └── src/main/
@@ -72,6 +97,7 @@ ShelfMate/
 ### Prerequisites
 
 - Java 17+
+- Node.js 18.19+ and npm (for the frontend)
 - Docker and Docker Compose
 - (Optional) Maven. The project includes the Maven wrapper (`mvnw`).
 
@@ -135,12 +161,48 @@ The API is served under the context path **`/api/v1`**:
 - API base URL: `http://localhost:8088/api/v1`
 - Swagger UI: http://localhost:8088/api/v1/swagger-ui/index.html
 
+### 5. Run the frontend
+
+In a second terminal:
+
+```bash
+cd book-network-ui
+npm install
+npm start
+```
+
+Open http://localhost:4200 and register a new account. The backend's CORS configuration only allows `http://localhost:4200`, so keep the default port.
+
+If you change the backend API, regenerate the client from the OpenAPI spec:
+
+```bash
+# Save the latest spec from http://localhost:8088/api/v1/v3/api-docs
+# to book-network-ui/src/openapi/openapi.json, then:
+npm run api-gen
+```
+
+### Frontend routes
+
+| Route | Page |
+|---|---|
+| `/login` | Log in |
+| `/register` | Create an account |
+| `/activate-account` | Enter the emailed activation code |
+| `/books` | Catalogue of books shared by other users |
+| `/books/my-books` | Books you own |
+| `/books/manage` | Add a book |
+| `/books/manage/:bookId` | Edit a book |
+| `/books/my-borrowed-books` | Books you have borrowed |
+| `/books/my-returned-books` | Returns waiting for your approval |
+
+All `/books` routes require login.
+
 ---
 
 ## Authentication Flow
 
 1. **Register:** `POST /auth/register` with first name, last name, email, and a password of at least 8 characters.
-2. **Activate:** open MailDev (http://localhost:1080), copy the 6-digit code, then call `GET /auth/activate-account?token=<code>`.
+2. **Activate:** open MailDev (http://localhost:1080), copy the 6-digit code, then enter it on the activation page or call `GET /auth/activate-account?token=<code>`.
 3. **Login:** `POST /auth/authenticate` with email and password. The response contains a JWT token.
 4. **Use the token:** send it on every other request:
    ```
@@ -214,8 +276,6 @@ User ──< Token (activation codes)
 ```
 
 The database schema is generated automatically by Hibernate (`ddl-auto: update`). All entities inherit auditing fields (`createdDate`, `lastModifiedDate`, `createdBy`, `lastModifiedBy`) from `BaseEntity`.
-
----
 
 ---
 
